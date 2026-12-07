@@ -1,0 +1,16 @@
+The lottery ticket hypothesis
+
+SEC 1:Hypothesis: A randomly initialised, dense neural network contains a subnetwork that is initialized such that- when trained in isolation- it can match the test accuracy of the original network after training for at most the same number of operations (en ne gardant que les paramètres essentiels, on a un meilleur modèle en taille, vitesse et précision)
+Etapes: Création modèle aléatoire avec des paramètres initiaux/ entrainement/ masquage de certains paramètres proches de zéros (p^1/n %)/remise à zéro des paramètres en gardant les masques/ recommencer n fois
+
+fait sur des tâches de classification avec MNIST et CIFAR-10
+
+Conjecture: Dense randomly-initialisez network are easier to train than the sparse network that results from pruning because there are more possible subnetwork from which training might recover a winning ticket (c’est en ayant le plus de ticket de loto que t’as de chances de le gagner)
+
+SEC 2:Travail sur MNIST avec Lenet-300-100: (on s’arrête à 100% d’accuracy si j’ai bien suivi)
+Trouve limite d’amélioration de performance par rapport au modèle original pour un pruning de 21.1% en ne prenant en compte que le nombre d’itération avant convergence, par contre, pour l’accuracy de train et test, on peut descendre jusqu’à 13.5%. Si on continue de l’entrainer (le winning ticket ) jusqu’u 50000 itérations, on a quand même une amélioration de l’accuracy en fin d’entraînement.
+Conclu: Gap between training accuracy et test accuracy is smaller for winning ticket (donc supposément meilleure généralisation)
+Et on voit que ce n’est pas que la structure due au maskage qui permet cette augmentation de performance en comparant avec des modèles avec réinitialisation aléatoire.
+
+SEC 3: Travail sur CIFAR10  (plus complexe) avec Conv-2, Conv-4 et Conv-6 (représentant le nb de convolutional layers avant les deux layers entièrement connectées)
+On a aussi de meilleures performances pour les 3 en réinitialisant mais on voit que plus il y a de couches, moins les performances sont améliorées.   ??????????
