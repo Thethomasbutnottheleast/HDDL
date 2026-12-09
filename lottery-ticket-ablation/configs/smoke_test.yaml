@@ -1,0 +1,27 @@
+# Test rapide du code (environ 1 minute sur CPU, avec --fake-data) : résultats sans valeur scientifique.
+name: smoke_test
+dataset: cifar10
+model: resnet20
+data_dir: data
+val_size: 1000
+
+optimizer: sgd
+lr: 0.1
+weight_decay: 1.0e-4
+batch_size: 64
+iterations: 20
+lr_milestones: [10, 15]
+lr_gamma: 0.1
+warmup_iters: 0
+augment: true
+eval_every: 10
+
+prune_rate_fc: 0.0
+prune_rate_conv: 0.2
+prune_rate_output: 0.0
+imp_rounds: 2
+
+variant_rounds: [1, 2]
+seeds: [0]
+
+equivalence_margin: 1.0

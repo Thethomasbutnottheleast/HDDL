@@ -1,0 +1,30 @@
+# ResNet-20 sur CIFAR-10 (Frankle & Carbin 2019, section 4 et annexe I ; ils l'appellent « ResNet-18 »).
+# Réglages repris aussi dans Frankle et al. 2020 (Linear Mode Connectivity), tableau 1.
+name: cifar_resnet20
+dataset: cifar10
+model: resnet20
+data_dir: data
+val_size: 5000          # 45 000 images d'entraînement, 5 000 de validation, comme dans l'article
+
+optimizer: sgd          # SGD, momentum 0,9
+lr: 0.1                 # réglage standard ; l'article teste aussi 0,01 et 0,03 avec warmup
+weight_decay: 1.0e-4
+batch_size: 128
+iterations: 30000
+lr_milestones: [20000, 25000]   # learning rate divisé par 10 à ces itérations
+lr_gamma: 0.1
+warmup_iters: 0         # 20000 pour la version « 0,03 avec warmup » de l'article
+augment: true           # recadrage aléatoire (padding 4) + miroir horizontal
+eval_every: 1000
+
+# Élagage (pour plus tard, IMP) : 20 % des poids de convolution par tour, couche de sortie non élaguée.
+# Attention : Frankle & Carbin élaguent ResNet en GLOBAL, pas couche par couche comme src/prune.py.
+prune_rate_fc: 0.0
+prune_rate_conv: 0.2
+prune_rate_output: 0.0
+imp_rounds: 15
+
+variant_rounds: [3, 7, 11, 15]
+seeds: [0, 1, 2]
+
+equivalence_margin: 1.0
