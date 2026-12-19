@@ -68,7 +68,7 @@ def augment_batch(xb, g, pad=4):
     return xp[bi, ci, rows, cols]
 
 
-def batch_iterator(x, y, batch_size, seed, augment=False):
+'''def batch_iterator(x, y, batch_size, seed, augment=False):
     """Itérateur infini ; l'ordre des données (et l'augmentation) dépend uniquement de `seed`."""
     g = torch.Generator().manual_seed(seed)
     n = len(x)
@@ -79,4 +79,30 @@ def batch_iterator(x, y, batch_size, seed, augment=False):
             xb = x[idx]
             if augment:
                 xb = augment_batch(xb, g)
-            yield xb, y[idx]
+            yield xb, y[idx]''' #ancienne version (avant rewinding)
+
+
+def batch_iterator(x, y, batch_size, seed, augment=False, start_iter=0): #nouvelle version
+    """Itérateur infini reproductible, avec reprise à une itération donnée."""#nouvelle version
+    g = torch.Generator().manual_seed(seed)#nouvelle version
+    n = len(x)#nouvelle version
+
+    # Reconstituer exactement la séquence précédente#nouvelle version
+    skipped = 0#nouvelle version
+
+    while True:#nouvelle version
+        perm = torch.randperm(n, generator=g).to(x.device)#nouvelle version
+
+        for i in range(0, n - batch_size + 1, batch_size):#nouvelle version
+            idx = perm[i : i + batch_size]#nouvelle version
+            xb = x[idx]#nouvelle version
+
+            if augment:#nouvelle version
+                xb = augment_batch(xb, g)#nouvelle version
+
+            if skipped < start_iter:#nouvelle version
+                skipped += 1#nouvelle version
+                continue#nouvelle version
+
+            yield xb, y[idx]#nouvelle version
+
