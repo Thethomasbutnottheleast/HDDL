@@ -67,6 +67,15 @@ python scripts/run_variants.py --config configs/cifar_resnet20.yaml --seed 0   #
 python scripts/analyze.py      --config configs/cifar_resnet20.yaml            # tableaux + figure
 ```
 
+**Weight rewinding et learning rate rewinding** (après l'IMP) :
+
+```bash
+python scripts/run_rewinding.py --config configs/cifar_resnet20.yaml --seed 0
+python scripts/analyze.py       --config configs/cifar_resnet20.yaml --tag rewinding
+```
+
+**CIFAR-100** : mêmes commandes avec `configs/cifar100_resnet20.yaml` (les données se téléchargent toutes seules).
+
 Attention : `src/prune.py` élague couche par couche, alors que Frankle & Carbin élaguent ResNet en global.
 
 Les scripts sont **relançables** : un run dont le résultat existe est sauté. Si Colab coupe, relancez la même commande.
@@ -78,11 +87,11 @@ Pour ne rien perdre, montez Google Drive et créez des liens symboliques `runs/`
 ```
 configs/     un fichier YAML par expérience (modèle, lr, itérations, taux d'élagage, seeds)
 src/         models.py, data.py, train.py, prune.py, variants.py, utils.py
-scripts/     run_imp.py (étape 1), run_variants.py (étape 2), analyze.py (étape 3)
+scripts/     run_dense.py, run_imp.py (étape 1), run_variants.py (étape 2), run_rewinding.py, analyze.py (étape 3)
 tests/       test_variants.py
 results/     un JSON par run : <variante>_r<tour>_s<seed>.json (+ summary.csv, comparisons.csv)
 figures/     produites uniquement par analyze.py
-runs/        θ0, masques, poids entraînés (.pt, non versionnés)
+runs/        θ0, masques, poids entraînés (.pt, environ 1 Mo chacun)
 ```
 
 Chaque JSON contient la config complète, le commit Git, la précision au meilleur point de validation,

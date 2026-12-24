@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch  # noqa: E402
 
-from src.data import load_data  # noqa: E402
+from src.data import NUM_CLASSES, load_data  # noqa: E402
 from src.models import build_model  # noqa: E402
 from src.train import get_device, train  # noqa: E402
 from src.utils import load_config, result_path, run_dir, save_result  # noqa: E402
@@ -36,6 +36,7 @@ def main():
     args = p.parse_args()
 
     cfg = load_config(args.config)
+    n_classes = NUM_CLASSES[cfg["dataset"]]
     rounds = args.rounds or cfg["variant_rounds"]
     device = get_device()
     print(f"[VARIANTS] {cfg['name']} seed={args.seed} rounds={rounds} "
@@ -56,7 +57,7 @@ def main():
                 continue
             print(f"  {variant:10s} tour {rnd:2d}", flush=True)
             state, vmasks = build_variant(variant, cfg["model"], theta0, masks, args.seed)
-            model = build_model(cfg["model"]).to(device)
+            model = build_model(cfg["model"], n_classes).to(device)
             model.load_state_dict(state)
             result, _ = train(model, vmasks, data, cfg, data_seed=args.seed, lr=args.lr)
             save_result(out, result, {"variant": variant, "round": rnd, "seed": args.seed,

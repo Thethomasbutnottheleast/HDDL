@@ -16,7 +16,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch  # noqa: E402
 
-from src.data import load_data  # noqa: E402
+from src.data import NUM_CLASSES, load_data  # noqa: E402
 from src.models import build_model  # noqa: E402
 from src.prune import full_masks  # noqa: E402
 from src.train import get_device, set_seed, train  # noqa: E402
@@ -39,6 +39,7 @@ def main():
 
     cfg = load_config(args.config, {"lr": args.lr, "warmup_iters": args.warmup,
                                     "iterations": args.iterations})
+    n_classes = NUM_CLASSES[cfg["dataset"]]
     device = get_device()
     print(f"[DENSE] {cfg['name']} seed={args.seed} lr={cfg['lr']} "
           f"warmup={cfg.get('warmup_iters', 0)} iters={cfg['iterations']} device={device}", flush=True)
@@ -57,11 +58,11 @@ def main():
         theta0 = torch.load(theta0_path)
     else:
         set_seed(args.seed)
-        theta0 = build_model(cfg["model"]).state_dict()
+        theta0 = build_model(cfg["model"], n_classes).state_dict()
         torch.save(theta0, theta0_path)
 
     data = load_data(cfg["dataset"], cfg["data_dir"], cfg["val_size"], device, fake=args.fake_data)
-    model = build_model(cfg["model"]).to(device)
+    model = build_model(cfg["model"], n_classes).to(device)
     model.load_state_dict(theta0)
     masks = full_masks(model)  # tout à 1 : aucun poids retiré
     n_weights = sum(m.numel() for m in masks.values())

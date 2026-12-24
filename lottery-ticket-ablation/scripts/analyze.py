@@ -1,7 +1,7 @@
 """Étape 3 — lit tous les JSON d'une expérience, calcule les écarts appariés au ticket,
 classe chaque comparaison, et produit la figure principale.
 
-    python scripts/analyze.py --config configs/cifar_resnet20.yaml [--tag lr0.01]
+    python scripts/analyze.py --config configs/cifar_resnet20.yaml [--tag lr0.01 | --tag rewinding]
 
 Sorties : results/<exp>/summary.csv, results/<exp>/comparisons.csv, figures/<exp>_accuracy.png
 """
@@ -24,8 +24,9 @@ from src.utils import ROOT, exp_dir, load_config  # noqa: E402
 LABELS = {
     "dense": "Dense", "ticket": "V1 Ticket", "signs": "V2 Signes",
     "magnitudes": "V3 Magnitudes", "reinit": "V4 Réinit", "permuted": "V5 Masque permuté",
+    "weight_rewinding": "Weight rewinding", "lr_rewinding": "LR rewinding",
 }
-ORDER = ["ticket", "signs", "magnitudes", "reinit", "permuted"]
+ORDER = ["ticket", "signs", "magnitudes", "reinit", "permuted", "weight_rewinding", "lr_rewinding"]
 
 
 def load_runs(d):
@@ -34,7 +35,7 @@ def load_runs(d):
         with open(f) as fh:
             r = json.load(fh)
         runs.append({k: r[k] for k in ("variant", "round", "seed", "density",
-                                       "test_acc_at_best_val", "best_iter")})
+                                       "test_acc_at_best_val", "best_iter", "lr")})
     return runs
 
 
@@ -77,11 +78,17 @@ def main():
     cfg = load_config(args.config)
     d = exp_dir(cfg, args.tag)
     runs = load_runs(d)
-    # pour une expérience taguée, le dense vient de l'expérience de base
-    if args.tag:
-        runs += [r for r in load_runs(exp_dir(cfg)) if r["variant"] == "dense"]
     if not runs:
         sys.exit(f"Aucun résultat dans {d}")
+    # expérience taguée : dense et ticket de référence viennent de l'expérience de base s'ils manquent.
+    # Le ticket seulement à learning rate égal, sinon l'écart mélangerait deux effets.
+    if args.tag:
+        present, lrs = {r["variant"] for r in runs}, {r["lr"] for r in runs}
+        base = load_runs(exp_dir(cfg))
+        if "dense" not in present:
+            runs += [r for r in base if r["variant"] == "dense"]
+        if "ticket" not in present:
+            runs += [r for r in base if r["variant"] == "ticket" and r["lr"] in lrs]
     margin = cfg["equivalence_margin"]
     acc = {(r["variant"], r["round"], r["seed"]): r for r in runs}
 

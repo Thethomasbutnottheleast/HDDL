@@ -1,0 +1,17 @@
+variant,round,density,n_seeds,acc_mean,acc_ci_lo,acc_ci_hi,best_iter_mean
+dense,0,1.0000,1,90.76,nan,nan,30000
+ticket,1,0.8005,1,90.58,nan,nan,29000
+ticket,2,0.6408,1,90.58,nan,nan,30000
+ticket,3,0.5131,1,89.81,nan,nan,27000
+ticket,4,0.4110,1,89.83,nan,nan,30000
+ticket,5,0.3292,1,89.54,nan,nan,26000
+ticket,6,0.2638,1,88.66,nan,nan,29000
+ticket,7,0.2115,1,87.96,nan,nan,28000
+ticket,8,0.1697,1,87.01,nan,nan,27000
+ticket,9,0.1362,1,85.75,nan,nan,24000
+ticket,10,0.1095,1,85.50,nan,nan,30000
+ticket,11,0.0880,1,85.10,nan,nan,30000
+ticket,12,0.0709,1,84.18,nan,nan,29000
+ticket,13,0.0572,1,82.76,nan,nan,29000
+ticket,14,0.0462,1,81.88,nan,nan,30000
+ticket,15,0.0375,1,81.11,nan,nan,26000

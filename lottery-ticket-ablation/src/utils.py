@@ -24,7 +24,7 @@ def exp_dir(cfg, tag=""):
 
 
 def run_dir(cfg, seed):
-    """θ0 et masques (fichiers .pt, non versionnés)."""
+    """θ0, masques et poids entraînés (fichiers .pt)."""
     d = ROOT / "runs" / cfg["name"] / f"seed{seed}"
     d.mkdir(parents=True, exist_ok=True)
     return d

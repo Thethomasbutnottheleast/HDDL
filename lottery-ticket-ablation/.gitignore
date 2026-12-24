@@ -1,0 +1,8 @@
+data/
+runs/smoke_test*/
+__pycache__/
+*.pyc
+*.tmp
+.ipynb_checkpoints/
+results/smoke_test*/
+figures/smoke_test*

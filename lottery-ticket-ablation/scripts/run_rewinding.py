@@ -1,5 +1,14 @@
+"""Weight rewinding et learning rate rewinding (Renda et al. 2020), pour une seed.
 
-"""Weight Rewinding et Learning Rate Rewinding."""
+Les deux reprennent les batchs et le learning rate à l'itération k, avec le masque du tour r :
+- weight_rewinding : poids du dense à l'itération k (theta_k) ;
+- lr_rewinding : poids entraînés du tour r-1 (trained_r(r-1).pt), ceux qui ont servi à construire le masque r.
+
+Nécessite d'avoir lancé run_imp.py pour la même seed.
+
+    python scripts/run_rewinding.py --config configs/cifar_resnet20.yaml --seed 0
+    python scripts/analyze.py --config configs/cifar_resnet20.yaml --tag rewinding
+"""
 
 import argparse
 import sys
@@ -9,7 +18,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 import torch
 
-from src.data import load_data
+from src.data import NUM_CLASSES, load_data
 from src.models import build_model
 from src.prune import full_masks
 from src.train import get_device, set_seed, train
@@ -35,6 +44,7 @@ def main():
     args = parser.parse_args()
 
     cfg = load_config(args.config)
+    n_classes = NUM_CLASSES[cfg["dataset"]]
 
     k = args.rewind_iter
     T = cfg["iterations"]
@@ -43,6 +53,8 @@ def main():
         sys.exit("rewind-iter doit être entre 1 et iterations - 1.")
 
     rounds = args.rounds or cfg["variant_rounds"]
+    if min(rounds) < 1:
+        sys.exit("Les tours doivent être >= 1 (le tour 0 est le dense).")
 
     device = get_device()
 
@@ -84,7 +96,7 @@ def main():
 
         set_seed(args.seed)
 
-        model = build_model(cfg["model"]).to(device)
+        model = build_model(cfg["model"], n_classes).to(device)
         model.load_state_dict(theta0)
 
         masks = full_masks(model)
@@ -146,7 +158,7 @@ def main():
 
             print(f"\n[{method}] tour {rnd}", flush=True)
 
-            model = build_model(cfg["model"]).to(device)
+            model = build_model(cfg["model"], n_classes).to(device)
 
             if method == "weight_rewinding":
 
@@ -155,8 +167,16 @@ def main():
 
             else:
 
-                # Repartir des poids initiaux
-                model.load_state_dict(theta0)
+                # Garder les poids entraînés du tour précédent
+                trained_path = rd / f"trained_r{rnd - 1:02d}.pt"
+                if not trained_path.exists():
+                    sys.exit(
+                        f"Poids manquants : {trained_path}. "
+                        "Lancez d'abord run_imp.py."
+                    )
+                model.load_state_dict(
+                    torch.load(trained_path, map_location="cpu")
+                )
 
             # Reprendre les batches et le LR à l'itération k
             result, _ = train(

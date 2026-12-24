@@ -1,4 +1,4 @@
-"""Le seul modèle du projet : ResNet-20 sur CIFAR-10 (Frankle & Carbin 2019, section 4)."""
+"""Le seul modèle du projet : ResNet-20 sur CIFAR (Frankle & Carbin 2019, section 4)."""
 import torch.nn as nn
 
 
@@ -28,7 +28,7 @@ class BasicBlock(nn.Module):
 class ResNet20(nn.Module):
     """ResNet-20 pour CIFAR (He et al. 2016), celui que Frankle & Carbin appellent « ResNet-18 ».
 
-    1 conv (16 filtres), puis 3 étages de 3 blocs (16, 32, 64 filtres), average pooling, sortie 10 classes.
+    1 conv (16 filtres), puis 3 étages de 3 blocs (16, 32, 64 filtres), average pooling, sortie num_classes.
     Environ 270 000 poids, presque tous dans les convolutions. Initialisation de He (kaiming normal),
     comme dans le code de Frankle (open_lth). Les paramètres de batch norm ne sont jamais élagués.
     """
@@ -60,8 +60,8 @@ class ResNet20(nn.Module):
 MODELS = {"resnet20": ResNet20}
 
 
-def build_model(name):
-    return MODELS[name]()
+def build_model(name, num_classes=10):
+    return MODELS[name](num_classes=num_classes)
 
 
 def prunable_names(model):

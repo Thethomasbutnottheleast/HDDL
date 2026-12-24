@@ -5,8 +5,12 @@ c'est beaucoup plus rapide qu'un DataLoader pour d'aussi petites images.
 """
 import torch
 
-MEAN_STD = {"cifar10": ((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616))}
-SHAPES = {"cifar10": (3, 32, 32)}
+MEAN_STD = {
+    "cifar10": ((0.4914, 0.4822, 0.4465), (0.2470, 0.2435, 0.2616)),
+    "cifar100": ((0.5071, 0.4865, 0.4409), (0.2673, 0.2564, 0.2762)),
+}
+SHAPES = {"cifar10": (3, 32, 32), "cifar100": (3, 32, 32)}
+NUM_CLASSES = {"cifar10": 10, "cifar100": 100}
 
 
 def _to_tensors(ds, dataset):
@@ -21,9 +25,9 @@ def _to_tensors(ds, dataset):
 def _fake(dataset, n):
     g = torch.Generator().manual_seed(123)
     x = torch.randn(n, *SHAPES[dataset], generator=g)
-    y = torch.randint(0, 10, (n,), generator=g)
-    # un signal simple pour que l'apprentissage soit possible
-    x[torch.arange(n), 0, y, y] += 3.0
+    y = torch.randint(0, NUM_CLASSES[dataset], (n,), generator=g)
+    # un signal simple pour que l'apprentissage soit possible : un pixel différent par classe
+    x[torch.arange(n), 0, y % 32, (y + y // 32) % 32] += 3.0
     return x, y
 
 
@@ -35,7 +39,8 @@ def load_data(dataset, data_dir, val_size, device, fake=False):
     else:
         import torchvision
 
-        cls = {"cifar10": torchvision.datasets.CIFAR10}[dataset]
+        cls = {"cifar10": torchvision.datasets.CIFAR10,
+               "cifar100": torchvision.datasets.CIFAR100}[dataset]
         x_tr, y_tr = _to_tensors(cls(data_dir, train=True, download=True), dataset)
         x_te, y_te = _to_tensors(cls(data_dir, train=False, download=True), dataset)
 
@@ -68,10 +73,14 @@ def augment_batch(xb, g, pad=4):
     return xp[bi, ci, rows, cols]
 
 
-'''def batch_iterator(x, y, batch_size, seed, augment=False):
-    """Itérateur infini ; l'ordre des données (et l'augmentation) dépend uniquement de `seed`."""
+def batch_iterator(x, y, batch_size, seed, augment=False, start_iter=0):
+    """Itérateur infini ; l'ordre des données (et l'augmentation) dépend uniquement de `seed`.
+
+    start_iter : reprend la séquence à cette itération (les batchs précédents sont tirés puis ignorés).
+    """
     g = torch.Generator().manual_seed(seed)
     n = len(x)
+    skipped = 0
     while True:
         perm = torch.randperm(n, generator=g).to(x.device)
         for i in range(0, n - batch_size + 1, batch_size):
@@ -79,30 +88,7 @@ def augment_batch(xb, g, pad=4):
             xb = x[idx]
             if augment:
                 xb = augment_batch(xb, g)
-            yield xb, y[idx]''' #ancienne version (avant rewinding)
-
-
-def batch_iterator(x, y, batch_size, seed, augment=False, start_iter=0): #nouvelle version
-    """Itérateur infini reproductible, avec reprise à une itération donnée."""#nouvelle version
-    g = torch.Generator().manual_seed(seed)#nouvelle version
-    n = len(x)#nouvelle version
-
-    # Reconstituer exactement la séquence précédente#nouvelle version
-    skipped = 0#nouvelle version
-
-    while True:#nouvelle version
-        perm = torch.randperm(n, generator=g).to(x.device)#nouvelle version
-
-        for i in range(0, n - batch_size + 1, batch_size):#nouvelle version
-            idx = perm[i : i + batch_size]#nouvelle version
-            xb = x[idx]#nouvelle version
-
-            if augment:#nouvelle version
-                xb = augment_batch(xb, g)#nouvelle version
-
-            if skipped < start_iter:#nouvelle version
-                skipped += 1#nouvelle version
-                continue#nouvelle version
-
-            yield xb, y[idx]#nouvelle version
-
+            if skipped < start_iter:
+                skipped += 1
+                continue
+            yield xb, y[idx]

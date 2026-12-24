@@ -18,14 +18,14 @@ PERMUTE_OFFSET = 20_000
 SIGN_OFFSET = 30_000
 
 
-def fresh_init(model_name, seed):
+def fresh_init(model_name, seed, num_classes=10):
     torch.manual_seed(seed + NEW_INIT_OFFSET)
-    return build_model(model_name).state_dict()
+    return build_model(model_name, num_classes).state_dict()
 
 
 def build_variant(variant, model_name, theta0, masks, seed):
     """Renvoie (state_dict de départ, masques) pour la variante demandée."""
-    theta_new = fresh_init(model_name, seed)
+    theta_new = fresh_init(model_name, seed, num_classes=theta0["out.weight"].shape[0])
     state = copy.deepcopy(theta0)
     masks = {k: v.clone() for k, v in masks.items()}
 
